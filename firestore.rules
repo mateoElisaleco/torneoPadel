@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Torneo en vivo sin Firebase Auth: el PIN vive en la app.
+    // Abrí estas reglas solo durante el evento y cerralas después.
+    match /tournaments/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
