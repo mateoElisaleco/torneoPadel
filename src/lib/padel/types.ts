@@ -55,8 +55,7 @@ export interface FirebaseConfig {
 }
 
 export const COURT_MS = 10 * 60 * 1000;
-export const TWO_HOURS = 2 * 60 * 60 * 1000;
-export const THREE_HOURS = 3 * 60 * 60 * 1000;
+export const NINETY_MINUTES = 90 * 60 * 1000;
 export const COURT_IDS: CourtId[] = ["1", "2"];
 
 export function emptyCourt(id: CourtId): CourtState {
@@ -81,7 +80,7 @@ export function initialSnapshot(): Snapshot {
       pin: "1234",
       globalEndsAt: null,
       globalPausedRemainingMs: null,
-      globalDurationMs: TWO_HOURS,
+      globalDurationMs: NINETY_MINUTES,
       matchesPlayed: 0,
     },
     players: [],

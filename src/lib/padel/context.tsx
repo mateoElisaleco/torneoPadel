@@ -38,7 +38,7 @@ import {
   startGlobal,
   updatePlayer,
 } from "@/lib/padel/engine";
-import type { CourtId, Side, Snapshot } from "@/lib/padel/types";
+import { NINETY_MINUTES, type CourtId, type Side, type Snapshot } from "@/lib/padel/types";
 import type { FirebaseConfig } from "@/firebase";
 
 const ME_KEY = "cancha-oro-me";
@@ -243,7 +243,7 @@ function initialFallback(): Snapshot {
       pin: "1234",
       globalEndsAt: null,
       globalPausedRemainingMs: null,
-      globalDurationMs: 2 * 60 * 60 * 1000,
+      globalDurationMs: NINETY_MINUTES,
       matchesPlayed: 0,
     },
     players: [],

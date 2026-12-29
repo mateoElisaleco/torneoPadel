@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera, ImagePlus, Sparkles, UserRound } from "lucide-react";
 import { Face, StatusBadge } from "@/components/padel/bits";
 import { Btn } from "@/components/ui/button";
 import { makeAvatar } from "@/lib/padel/avatars";
 import { usePadel } from "@/lib/padel/context";
-import { compressFile, compressSource } from "@/lib/padel/image";
+import { compressFile } from "@/lib/padel/image";
 import { unlockAudio } from "@/lib/padel/sound";
 
 export function Register() {
@@ -15,9 +15,6 @@ export function Register() {
   const [photo, setPhoto] = useState(me?.photo ?? "");
   const [busy, setBusy] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
-  const [live, setLive] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     if (!me) return;
@@ -27,43 +24,14 @@ export function Register() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.id]);
 
-  const stopCam = () => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    setLive(false);
-  };
-
-  const startCam = async () => {
-    setCamError(null);
-    unlockAudio();
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setLive(true);
-    } catch {
-      setCamError("La cámara no arrancó. Usá la cámara del celular o la galería.");
-    }
-  };
-
-  const shoot = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    setPhoto(compressSource(video, video.videoWidth || 480, video.videoHeight || 480));
-    stopCam();
-  };
-
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setCamError(null);
-    setPhoto(await compressFile(file));
-    stopCam();
+    try {
+      setPhoto(await compressFile(file));
+    } catch {
+      setCamError("No se pudo usar esa foto.");
+    }
   };
 
   const submit = async () => {
@@ -109,47 +77,30 @@ export function Register() {
         />
         <div className="mt-4 flex gap-3">
           <div className="relative size-32 shrink-0 overflow-hidden rounded-2xl border border-line bg-ink">
-            {live ? (
-              <video ref={videoRef} muted playsInline className="size-full object-cover" />
-            ) : (
-              <Face photo={photo} name={name || "?"} className="size-full text-3xl" />
-            )}
+            <Face photo={photo} name={name || "?"} className="size-full text-3xl" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            {live ? (
-              <>
-                <Btn onClick={shoot}>Sacar foto</Btn>
-                <Btn variant="ghost" onClick={stopCam}>Cancelar</Btn>
-              </>
-            ) : (
-              <>
-                <Btn variant="ghost" onClick={() => void startCam()}>
-                  <Camera className="size-4" />
-                  Vista previa
-                </Btn>
-                <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm font-semibold">
-                  <Camera className="size-4" />
-                  Cámara
-                  <input
-                    className="sr-only"
-                    type="file"
-                    accept="image/*"
-                    capture="user"
-                    onChange={(event) => void onFile(event.target.files?.[0])}
-                  />
-                </label>
-                <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm font-semibold">
-                  <ImagePlus className="size-4" />
-                  Galería
-                  <input
-                    className="sr-only"
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => void onFile(event.target.files?.[0])}
-                  />
-                </label>
-              </>
-            )}
+            <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm font-semibold">
+              <Camera className="size-4" />
+              Cámara
+              <input
+                className="sr-only"
+                type="file"
+                accept="image/*"
+                capture="user"
+                onChange={(event) => void onFile(event.target.files?.[0])}
+              />
+            </label>
+            <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm font-semibold">
+              <ImagePlus className="size-4" />
+              Galería
+              <input
+                className="sr-only"
+                type="file"
+                accept="image/*"
+                onChange={(event) => void onFile(event.target.files?.[0])}
+              />
+            </label>
             <Btn
               variant="quiet"
               onClick={() => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy, Trash2 } from "lucide-react";
 import { Face, StatusBadge } from "@/components/padel/bits";
 import { Btn } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { deviceLink, FIRESTORE_RULES, type FirebaseConfig } from "@/firebase";
 import { testRoster } from "@/lib/padel/avatars";
 import { usePadel } from "@/lib/padel/context";
 import { finishOffer, formatClock } from "@/lib/padel/engine";
-import { COURT_IDS, THREE_HOURS, TWO_HOURS, type CourtId } from "@/lib/padel/types";
+import { COURT_IDS, NINETY_MINUTES, type CourtId } from "@/lib/padel/types";
 import { unlockAudio } from "@/lib/padel/sound";
 
 const PIN_KEY = "cancha-oro-admin";
@@ -21,6 +21,14 @@ export function Admin() {
   const [notice, setNotice] = useState<string | null>(null);
   const [nextPin, setNextPin] = useState("");
   const [copied, setCopied] = useState("");
+
+  useEffect(() => {
+    if (!snap) return;
+    const idle = snap.settings.globalEndsAt == null && snap.settings.globalPausedRemainingMs == null;
+    if (idle && snap.settings.globalDurationMs !== NINETY_MINUTES) {
+      void padel.duration(NINETY_MINUTES);
+    }
+  }, [snap, padel]);
 
   if (!snap) return null;
 
@@ -73,9 +81,8 @@ export function Admin() {
       <section className="rounded-2xl border border-line bg-surface p-4">
         <h2 className="font-display text-3xl leading-none font-bold tracking-wide uppercase">Cuenta atrás</h2>
         <p className="mt-2 font-display text-5xl font-bold tabular-nums">{formatClock(globalLeft(snap))}</p>
+        <p className="mt-1 text-sm text-muted">Duración del torneo: 1:30 hs. Al mejor de 3 sets.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Btn variant={snap.settings.globalDurationMs === TWO_HOURS ? "primary" : "ghost"} onClick={() => void padel.duration(TWO_HOURS)}>2 horas</Btn>
-          <Btn variant={snap.settings.globalDurationMs === THREE_HOURS ? "primary" : "ghost"} onClick={() => void padel.duration(THREE_HOURS)}>3 horas</Btn>
           <Btn onClick={() => { unlockAudio(); void padel.globalStart(); }}>Iniciar</Btn>
           <Btn variant="ghost" onClick={() => void padel.globalPause()}>Pausar</Btn>
           <Btn variant="ghost" onClick={() => void padel.globalReset()}>Reiniciar</Btn>

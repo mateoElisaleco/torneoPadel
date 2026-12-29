@@ -137,9 +137,9 @@ function CourtCard({ snap, courtId, now }: { snap: Snapshot; courtId: CourtId; n
         </p>
       ) : (
         <div className="flex flex-col">
-          <TeamBlock snap={snap} court={court} side="A" courtId={courtId} score={court.setsA} games={court.gamesA} highlight={offer.kind !== "none" && offer.kind !== "golden" && offer.winner === "A"} />
+          <TeamBlock snap={snap} court={court} side="A" courtId={courtId} score={court.setsA} highlight={offer.kind !== "none" && offer.kind !== "golden" && offer.winner === "A"} />
           <div className="mx-4 h-px bg-line" />
-          <TeamBlock snap={snap} court={court} side="B" courtId={courtId} score={court.setsB} games={court.gamesB} highlight={offer.kind !== "none" && offer.kind !== "golden" && offer.winner === "B"} />
+          <TeamBlock snap={snap} court={court} side="B" courtId={courtId} score={court.setsB} highlight={offer.kind !== "none" && offer.kind !== "golden" && offer.winner === "B"} />
         </div>
       )}
 
@@ -175,7 +175,6 @@ function CourtCard({ snap, courtId, now }: { snap: Snapshot; courtId: CourtId; n
               </Btn>
             </div>
             <Stepper label="Sets" a={court.setsA} b={court.setsB} onA={(delta) => void padel.setPoint(courtId, "A", delta)} onB={(delta) => void padel.setPoint(courtId, "B", delta)} />
-            <Stepper label="Games" a={court.gamesA} b={court.gamesB} onA={(delta) => void padel.gamePoint(courtId, "A", delta)} onB={(delta) => void padel.gamePoint(courtId, "B", delta)} />
             {offer.kind === "sets" ? (
               <Btn onClick={() => void padel.closeMatch(courtId, offer.winner)}>
                 Cerrar partido · gana pareja {offer.winner}
@@ -199,7 +198,6 @@ function TeamBlock({
   side,
   courtId,
   score,
-  games,
   highlight,
 }: {
   snap: Snapshot;
@@ -207,7 +205,6 @@ function TeamBlock({
   side: Side;
   courtId: CourtId;
   score: number;
-  games: number;
   highlight: boolean;
 }) {
   const padel = usePadel();
@@ -222,7 +219,7 @@ function TeamBlock({
       </div>
       <div className="text-right">
         <p className="font-display text-7xl leading-none font-bold tabular-nums">{score}</p>
-        <p className="text-sm text-muted tabular-nums">{games} games</p>
+        <p className="text-sm text-muted">sets</p>
       </div>
     </div>
   );

@@ -65,7 +65,6 @@ export function clockExpired(court: CourtState, now: number) {
 
 export function courtLeader(court: CourtState): Side | null {
   if (court.setsA !== court.setsB) return court.setsA > court.setsB ? "A" : "B";
-  if (court.gamesA !== court.gamesB) return court.gamesA > court.gamesB ? "A" : "B";
   return null;
 }
 
